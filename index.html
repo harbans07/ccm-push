@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notifications</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="config.js"></script>
+</head><body style="font-family:Arial,sans-serif;text-align:center;padding:40px 16px">
+<h2>🔔 Inventory Control notifications</h2>
+<p id="m">Press the button, then press <b>Allow</b>.</p>
+<button id="b" style="font-size:18px;padding:12px 28px;border:0;border-radius:8px;background:#2e9e4f;color:#fff">Turn on notifications</button>
+<script>
+const q = new URLSearchParams(location.search), k = q.get('k'), api = q.get('api'), m = document.getElementById('m');
+firebase.initializeApp(FB_CONFIG);
+document.getElementById('b').onclick = async () => {
+  try {
+    if (!k || !api) throw 'Open this page from the app (🔔 Turn on notifications).';
+    if (!('serviceWorker' in navigator) || !('Notification' in window)) throw 'This browser does not support notifications.';
+    if (await Notification.requestPermission() !== 'granted') throw 'Notifications are blocked. Allow them in the browser settings, then try again.';
+    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+    const tok = await firebase.messaging().getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    await fetch(api, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ k, fcm: tok, dev: navigator.userAgent.slice(0, 150) }) });
+    m.innerHTML = '✅ Done. This device will get notifications.<br>Go back to the app and press <b>🔔 Send test</b>. You can close this tab.';
+  } catch (e) { m.textContent = '❌ ' + (e && e.message ? e.message : e); }
+};
+</script></body></html>
