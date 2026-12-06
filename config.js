@@ -1,6 +1,6 @@
 const FB_CONFIG = {
   apiKey: "AIzaSyA7ALMjs-tSX4_w7VrZMsZ9myEEQ-p6K-g",
-  authDomain: "https://ccm-push-f8f0e.firebaseapp.com/",
+  authDomain: "ccm-push-f8f0e.firebaseapp.com",
   projectId: "ccm-push-f8f0e",
   storageBucket: "ccm-push-f8f0e.firebasestorage.app",
   messagingSenderId: "613496311207",
